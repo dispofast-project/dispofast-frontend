@@ -6,7 +6,7 @@ import { getAllPriceLists } from "../../pricelist/api/pricelist.api";
 import { useNotificationStore } from "../../../shared/store";
 import { useSystemParams } from "../../../shared/hooks/useSystemParams";
 import { RetefuenteType, type ClientPreview, type ClientResponse } from "../../clients/types";
-import type { PaymentCondition, CreateOrderItemDTO } from "../types";
+import type { BillingCompany, PaymentCondition, CreateOrderItemDTO } from "../types";
 import type { City } from "../../../shared/types/location";
 import type { PriceListItem } from "../../pricelist/api/pricelist.api";
 
@@ -21,6 +21,9 @@ export const useCreateOrder = () => {
   const { showNotification } = useNotificationStore();
   const { IVA, RETEFUENTE_RATE_PERSONA_JURIDICA, RETEFUENTE_RATE_PERSONA_NATURAL, RETEFUENTE_THRESHOLD } =
     useSystemParams();
+
+  // ─── Billing company ───────────────────────────────────────────────────────
+  const [billingCompany, setBillingCompany] = useState<BillingCompany | "">("");
 
   // ─── Client search ─────────────────────────────────────────────────────────
   const [clientInputValue, setClientInputValue] = useState("");
@@ -150,6 +153,7 @@ export const useCreateOrder = () => {
 
   // ─── Validation ────────────────────────────────────────────────────────────
   const missingFields: string[] = [];
+  if (!billingCompany) missingFields.push("Empresa que factura");
   if (!selectedClient) missingFields.push("Cliente");
   if (!asesorUserId) missingFields.push("Asesor comercial");
   if (!priceListId) missingFields.push("Lista de precios");
@@ -159,7 +163,7 @@ export const useCreateOrder = () => {
 
   // ─── Submit ────────────────────────────────────────────────────────────────
   const handleSubmit = async () => {
-    if (missingFields.length > 0) {
+    if (!billingCompany || missingFields.length > 0) {
       showNotification("Completa los campos requeridos antes de crear la orden.", "warning");
       return;
     }
@@ -167,6 +171,7 @@ export const useCreateOrder = () => {
     setIsLoading(true);
     try {
       const payload = {
+        billingCompany,
         clientId: selectedClient!.id,
         asesorUserId,
         orderDate: new Date().toISOString(),
@@ -195,6 +200,8 @@ export const useCreateOrder = () => {
   };
 
   return {
+    billingCompany,
+    setBillingCompany,
     clientInputValue,
     setClientInputValue,
     clientOptions,

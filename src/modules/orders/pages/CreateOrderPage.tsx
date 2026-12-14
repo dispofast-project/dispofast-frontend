@@ -1,6 +1,7 @@
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useCreateOrder } from "../hooks/useCreateOrder";
+import OrderSaleInfoCard from "../components/OrderSaleInfoCard/OrderSaleInfoCard";
 import OrderClientCard from "../components/OrderClientCard/OrderClientCard";
 import OrderShippingCard from "../components/OrderShippingCard/OrderShippingCard";
 import OrderPaymentTermsCard from "../components/OrderPaymentTermsCard/OrderPaymentTermsCard";
@@ -23,6 +24,10 @@ const CreateOrderPage = () => {
 
       <Box className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <Box className="lg:col-span-2 flex flex-col gap-5">
+          <OrderSaleInfoCard
+            billingCompany={order.billingCompany}
+            onBillingCompanyChange={order.setBillingCompany}
+          />
           <OrderClientCard
             selectedClient={order.selectedClient}
             clientDetail={order.clientDetail}
