@@ -7,9 +7,14 @@ import type { BillingCompany } from "../../types";
 interface OrderSaleInfoCardProps {
   billingCompany: BillingCompany | "";
   onBillingCompanyChange: (company: BillingCompany | "") => void;
+  description?: string;
 }
 
-const OrderSaleInfoCard = ({ billingCompany, onBillingCompanyChange }: OrderSaleInfoCardProps) => {
+const OrderSaleInfoCard = ({
+  billingCompany,
+  onBillingCompanyChange,
+  description = "Selecciona la empresa que factura esta orden",
+}: OrderSaleInfoCardProps) => {
   return (
     <Box className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
       <Box className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
@@ -21,7 +26,7 @@ const OrderSaleInfoCard = ({ billingCompany, onBillingCompanyChange }: OrderSale
             Información de venta
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            Selecciona la empresa que factura esta orden
+            {description}
           </Typography>
         </Box>
       </Box>

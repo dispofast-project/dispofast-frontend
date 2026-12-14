@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
-import logo from "../../../../assets/dispofast-logo.png";
+import { getCompanyLogo } from "../../../orders/constants/companyLogo";
+import type { BillingCompany } from "../../../orders/types";
 
 const PRIMARY = "#4676B8";
 
@@ -45,6 +46,7 @@ export interface QuotePrintItem {
 }
 
 export interface QuotePrintTemplateProps {
+  billingCompany?: BillingCompany | "" | null;
   quoteNumber: string;
   createdAt: string | null;
   isDraft?: boolean;
@@ -74,6 +76,7 @@ export interface QuotePrintTemplateProps {
 const QuotePrintTemplate = forwardRef<HTMLDivElement, QuotePrintTemplateProps>(
   (
     {
+      billingCompany,
       quoteNumber,
       createdAt,
       isDraft,
@@ -100,6 +103,7 @@ const QuotePrintTemplate = forwardRef<HTMLDivElement, QuotePrintTemplateProps>(
     },
     ref
   ) => {
+    const logo = getCompanyLogo(billingCompany);
     const dateLabel = createdAt ? fmtDate(createdAt) : "-";
 
     type PaymentRow = { label: string; value: string; negative?: boolean };
@@ -155,7 +159,7 @@ const QuotePrintTemplate = forwardRef<HTMLDivElement, QuotePrintTemplateProps>(
             marginBottom: 18,
           }}
         >
-          <img src={logo} alt="Dispofast" style={{ height: 55, objectFit: "contain" }} />
+          <img src={logo.src} alt={logo.alt} style={{ height: 55, objectFit: "contain" }} />
           <div style={{ textAlign: "right", fontSize: 10, color: "#555", lineHeight: 1.7 }}>
             <div>Linea de Atención Nacional</div>
             <div>Fijo: (602) 4899400</div>

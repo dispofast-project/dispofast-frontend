@@ -1,5 +1,6 @@
 import type { Location } from "../../shared/types/common";
 import type { RetefuenteType } from "../clients/types";
+import type { BillingCompany } from "../orders/types";
 
 // TODO: Mover cuando se implemente el modulo
 export interface PriceList {
@@ -168,4 +169,5 @@ export interface Quote {
   totalAmount: number;
   freight: number;
   backorder: boolean;
+  billingCompany?: BillingCompany | null;
 }
