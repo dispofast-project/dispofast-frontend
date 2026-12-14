@@ -6,6 +6,8 @@ export type PaymentCondition =
   | 'CREDITO_90_DIAS'
   | 'CONTRAENTREGA';
 
+export type BillingCompany = 'RDM_MEDICAL' | 'DISPOCOL';
+
 export type OrderState =
   | 'PENDING'
   | 'INVOICED'
@@ -52,6 +54,7 @@ export interface SalesOrder {
   reteicaAmount?: number | null;
   freight?: number | null;
   observations?: string | null;
+  billingCompany?: BillingCompany | null;
   items: SalesOrderItem[];
 }
 
@@ -72,6 +75,7 @@ export interface CreateOrderItemDTO {
 }
 
 export interface CreateOrderRequestDTO {
+  billingCompany: BillingCompany;
   clientId: string;
   asesorUserId: string;
   orderDate?: string;

@@ -1,4 +1,9 @@
-import type { PaymentCondition } from "../types";
+import type { BillingCompany, PaymentCondition } from "../types";
+
+export const BILLING_COMPANY_OPTIONS: { value: BillingCompany; label: string }[] = [
+  { value: "RDM_MEDICAL", label: "RDM Medical" },
+  { value: "DISPOCOL",    label: "Dispocol" },
+];
 
 export const PAYMENT_CONDITION_OPTIONS: { value: PaymentCondition; label: string }[] = [
   { value: "CONTADO",         label: "Contado" },
