@@ -1,7 +1,8 @@
 import { forwardRef } from "react";
 import type { SalesOrder } from "../../types";
 import type { ClientResponse } from "../../../clients/types";
-import logo from "../../../../assets/dispofast-logo.png";
+import dispofastLogo from "../../../../assets/dispofast-logo.png";
+import rdmMedicalLogo from "../../../../assets/rdm-medical-logo.png";
 
 const PRIMARY = "#4676B8";
 const IVA_RATE = 0.19;
@@ -85,6 +86,7 @@ const OrderPrintTemplate = forwardRef<HTMLDivElement, OrderPrintTemplateProps>(
     },
     ref
   ) => {
+    const isRdmMedical = order.billingCompany === "RDM_MEDICAL";
     const paymentLabel = order.paymentCondition
       ? (PAYMENT_LABELS[order.paymentCondition] ?? order.paymentCondition)
       : "-";
@@ -123,8 +125,8 @@ const OrderPrintTemplate = forwardRef<HTMLDivElement, OrderPrintTemplateProps>(
           }}
         >
           <img
-            src={logo}
-            alt="Dispofast"
+            src={isRdmMedical ? rdmMedicalLogo : dispofastLogo}
+            alt={isRdmMedical ? "RDM Medical" : "Dispofast"}
             style={{ height: 55, objectFit: "contain" }}
           />
           <div
