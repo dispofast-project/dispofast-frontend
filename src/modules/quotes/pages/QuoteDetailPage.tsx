@@ -22,6 +22,7 @@ import { useQuoteEdit } from "../hooks/useQuoteEdit";
 import { useAuth } from "../../iam/hooks/useAuth";
 import { useSystemParams } from "../../../shared/hooks/useSystemParams";
 
+import OrderSaleInfoCard from "../../orders/components/OrderSaleInfoCard/OrderSaleInfoCard";
 import QuoteDetailsHeaderCard from "../components/QuoteDetailsHeaderCard";
 import QuoteCreateHeaderCard from "../components/QuoteCreateHeaderCard";
 import QuoteProspectHeaderCard from "../components/QuoteProspectHeaderCard";
@@ -103,6 +104,9 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
   } = useSystemParams();
 
   const {
+    billingCompany,
+    setBillingCompany,
+    hasCompanyChange,
     selectedSeller,
     setSelectedSeller,
     selectedPriceListId,
@@ -174,9 +178,10 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
 
   const createMissingFields = useMemo(() => {
     const missing: string[] = [];
+    if (!billingCompany) missing.push("Empresa que factura");
     if (!selectedPriceListId) missing.push("Lista de precios");
     return missing;
-  }, [selectedPriceListId]);
+  }, [billingCompany, selectedPriceListId]);
 
   // Create-prospect mode: only needs price lists
   useEffect(() => {
@@ -260,16 +265,17 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
 
   const handleSave = async () => {
     if (mode === "create" || mode === "create-prospect") {
+      if (!billingCompany) return;
       setIsCreating(true);
       setCreateError(null);
       try {
         let newQuote: Quote;
         if (mode === "create-prospect") {
           if (!prospectData) return;
-          newQuote = await createQuoteFromProspectService(prospectData);
+          newQuote = await createQuoteFromProspectService(prospectData, billingCompany);
         } else {
           if (!clientId) return;
-          newQuote = await createQuoteService(clientId);
+          newQuote = await createQuoteService(clientId, billingCompany);
         }
         await handleSaveAll(newQuote.id);
         const draftItems = draftItemsRef.current?.getItems() ?? [];
@@ -297,6 +303,10 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
 
   const handleCreateOrder = async () => {
     if (!id) return;
+    if (hasCompanyChange) {
+      setOrderError("Guarda los cambios de la empresa antes de convertir la cotización en orden.");
+      return;
+    }
     setIsCreatingOrder(true);
     setOrderError(null);
     try {
@@ -346,6 +356,7 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
 
       if (mode === "edit" && quote) {
         data = {
+          billingCompany,
           quoteNumber: quote.number,
           createdAt: quote.createdAt,
           isDraft: false,
@@ -383,6 +394,7 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
         const commRate = parseFloat(commercialRate || "0") / 100;
         const othRate = parseFloat(otherRate || "0") / 100;
         data = {
+          billingCompany,
           quoteNumber: "BORRADOR",
           createdAt: new Date().toISOString(),
           isDraft: true,
@@ -496,6 +508,11 @@ const QuoteDetailPage = ({ mode }: QuoteDetailPageProps) => {
       <Box className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* ── Columna principal ── */}
         <Box className="lg:col-span-2 flex flex-col gap-6">
+          <OrderSaleInfoCard
+            billingCompany={billingCompany}
+            onBillingCompanyChange={setBillingCompany}
+            description="Selecciona la empresa que factura esta cotización"
+          />
           {mode === "edit" && quote ? (
             <>
               <QuoteDetailsHeaderCard

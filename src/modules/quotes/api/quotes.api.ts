@@ -2,6 +2,7 @@ import apiClient from "../../../shared/api/apiClient";
 import type { PagedResponse } from "../../../shared/types/common";
 import type { QuotePreview, Quote, QuoteItem, ClientPreview, ClientDetails, ProspectDetails } from "../types";
 import type { PriceList } from "../types";
+import type { BillingCompany } from "../../orders/types";
 
 export const getQuotesService = async (
   page: number = 0,
@@ -32,8 +33,11 @@ export const updateQuoteService = async (
   return response.data;
 };
 
-export const createQuoteService = async (accountId: string): Promise<Quote> => {
-  const response = await apiClient.post("/quotes", { accountId });
+export const createQuoteService = async (
+  accountId: string,
+  billingCompany: BillingCompany,
+): Promise<Quote> => {
+  const response = await apiClient.post("/quotes", { accountId, billingCompany });
   return response.data;
 };
 
@@ -89,7 +93,8 @@ export const changeQuoteStatusService = async (id: string, status: string): Prom
 
 export const createQuoteFromProspectService = async (
   prospectData: ProspectDetails,
+  billingCompany: BillingCompany,
 ): Promise<Quote> => {
-  const response = await apiClient.post("/quotes", { prospect: prospectData });
+  const response = await apiClient.post("/quotes", { prospect: prospectData, billingCompany });
   return response.data;
 };

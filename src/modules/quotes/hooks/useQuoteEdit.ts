@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Quote, PaymentCondition, OfferValidity } from "../types";
 import type { RetefuenteType } from "../../clients/types";
+import type { BillingCompany } from "../../orders/types";
 import type { User } from "../../iam/types";
 import { updateQuoteService } from "../api/quotes.api";
 import { COMMERCIAL_DISCOUNT_OPTIONS } from "../../../shared/components/CommercialDiscountSelect/CommercialDiscountSelect";
@@ -12,7 +13,13 @@ const snapCommercialRate = (decimalRate: number | null | undefined): string => {
   return VALID_COMMERCIAL_RATES.includes(r as (typeof VALID_COMMERCIAL_RATES)[number]) ? r : "0";
 };
 
+/** Las cotizaciones anteriores al campo no tienen empresa: son de Dispocol. */
+const savedCompany = (quote: Quote): BillingCompany => quote.billingCompany ?? "DISPOCOL";
+
 interface UseQuoteEditReturn {
+  billingCompany: BillingCompany | "";
+  setBillingCompany: (value: BillingCompany | "") => void;
+  hasCompanyChange: boolean;
   selectedSeller: User | null;
   setSelectedSeller: (user: User | null) => void;
   selectedPriceListId: string;
@@ -43,6 +50,7 @@ export function useQuoteEdit(
   quote: Quote | null,
   onUpdated: (updated: Quote) => void,
 ): UseQuoteEditReturn {
+  const [billingCompany, setBillingCompany] = useState<BillingCompany | "">("");
   const [selectedSeller, setSelectedSeller] = useState<User | null>(null);
   const [selectedPriceListId, setSelectedPriceListId] = useState<string>("");
   const [selectedPaymentCondition, setSelectedPaymentCondition] = useState<PaymentCondition | "">("");
@@ -58,6 +66,7 @@ export function useQuoteEdit(
 
   useEffect(() => {
     if (!quote) return;
+    setBillingCompany(savedCompany(quote));
     setSelectedPriceListId(quote.priceList?.id ?? "");
     if (quote.sellerId && quote.sellerName) {
       setSelectedSeller({ id: quote.sellerId, name: quote.sellerName, email: "", role: "", effectivePermissions: [] });
@@ -72,9 +81,13 @@ export function useQuoteEdit(
     setBackorder(quote.backorder ?? false);
   }, [quote]);
 
+  const hasCompanyChange =
+    quote != null && billingCompany !== "" && billingCompany !== savedCompany(quote);
+
   const hasChanges =
     quote != null &&
-    (selectedSeller?.id !== quote.sellerId ||
+    (hasCompanyChange ||
+      selectedSeller?.id !== quote.sellerId ||
       selectedPriceListId !== (quote.priceList?.id ?? "") ||
       (selectedPaymentCondition || null) !== (quote.paymentCondition ?? null) ||
       (selectedOfferValidity || null) !== (quote.offerValidity ?? null) ||
@@ -90,6 +103,7 @@ export function useQuoteEdit(
     setSaveError(null);
     try {
       const updated = await updateQuoteService(id, {
+        billingCompany: billingCompany || undefined,
         sellerId: selectedSeller?.id,
         priceListId: selectedPriceListId || undefined,
         paymentCondition: selectedPaymentCondition || undefined,
@@ -110,6 +124,9 @@ export function useQuoteEdit(
   };
 
   return {
+    billingCompany,
+    setBillingCompany,
+    hasCompanyChange,
     selectedSeller,
     setSelectedSeller,
     selectedPriceListId,
